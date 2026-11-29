@@ -14,15 +14,20 @@ const interests = [
   "Policy",
 ];
 
+const locations = ["Agartala", "Agra", "Ahmedabad", "Aizawl", "Ajmer", "Akola", "Aligarh", "Amravati", "Amritsar", "Aurangabad", "Bengaluru", "Bhopal", "Bhubaneswar", "Chandigarh", "Chennai", "Coimbatore", "Cuttack", "Dehradun", "Delhi", "Dhanbad", "Dibrugarh", "Dispur", "Faridabad", "Gangtok", "Ghaziabad", "Gorakhpur", "Guntur", "Gurugram", "Guwahati", "Gwalior", "Haridwar", "Hyderabad", "Imphal", "Indore", "Itanagar", "Jabalpur", "Jaipur", "Jalandhar", "Jammu", "Jamshedpur", "Jhansi", "Jodhpur", "Kanpur", "Kochi", "Kohima", "Kolkata", "Kozhikode", "Lucknow", "Ludhiana", "Madurai", "Mangaluru", "Meerut", "Mumbai", "Mysuru", "Nagpur", "Nashik", "Navi Mumbai", "Noida", "Panaji", "Patna", "Prayagraj", "Puducherry", "Pune", "Raipur", "Rajkot", "Ranchi", "Rourkela", "Salem", "Shillong", "Shimla", "Siliguri", "Srinagar", "Surat", "Thane", "Thiruvananthapuram", "Tiruchirappalli", "Udaipur", "Ujjain", "Vadodara", "Varanasi", "Vijayawada", "Visakhapatnam", "Warangal"]
+
 const languages = [
-  "English",
-  "हिन्दी",
-  "বাংলা",
-  "தமிழ்",
-  "తెలుగు",
-  "मराठी",
-  "ಕನ್ನಡ",
+  { code: "en", label: "English" },
+  { code: "hi", label: "हिन्दी" },
+  { code: "bn", label: "বাংলা" },
+  { code: "ta", label: "தமிழ்" },
+  { code: "te", label: "తెలుగు" },
+  { code: "mr", label: "मराठी" },
+  { code: "kn", label: "ಕನ್ನಡ" },
 ];
+
+const industrySector = ["Banking & Financial Services", "Information Technology (IT)", "Stock Market & Capital Markets", "Real Estate & Infrastructure", "Energy & Power", "Automobile & EV", "Telecommunications", "Healthcare & Pharmaceuticals", "Manufacturing & Industrial", "E-commerce & Retail", "FMCG & Consumer Goods", "Oil & Gas", "Metals & Mining", "Agriculture & Food Processing", "Startups & Venture Capital", "Defence & Aerospace", "Logistics & Transportation", "Renewable Energy", "Media & Entertainment", "Tourism & Hospitality", "Industry Trends", "Government Policies & Regulations", "Mergers & Acquisitions", "Quarterly Earnings", "Major Investments", "Market Competition", "Supply Chain Updates"];
+
 
 export default function Profile() {
   const navigate = useNavigate();
@@ -35,7 +40,7 @@ export default function Profile() {
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [language, setLanguage] = useState("English");
+  const [language, setLanguage] = useState("en");
   const [selected, setSelected] = useState([
     "Technology",
     "Markets",
@@ -44,7 +49,10 @@ export default function Profile() {
   const [newsletter, setNewsletter] = useState(true);
   const [saved, setSaved] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const [personalizedStories, setPersonalizedStories] = useState(true);
+  const [location, setLocation] = useState("Andhra Pradesh");
+  const [industry, setIndustry] = useState<string[]>([])
+
+  //const [personalizedStories, setPersonalizedStories] = useState(true);
 
   /*
    * Populate profile fields from AuthProvider.
@@ -90,6 +98,16 @@ export default function Profile() {
     );
   };
 
+  const toggleIndustries = (industrySector: string) => {
+    setIndustry((industryList) =>
+      industryList.includes(industrySector)
+        ? industryList.filter((list) => list !== industrySector)
+        : [...industryList, industrySector],
+    );
+  };
+
+
+
   const save = (event: FormEvent) => {
     event.preventDefault();
     console.log("Preferences data:", {
@@ -98,7 +116,9 @@ export default function Profile() {
       language,
       interests: selected,
       newsletter,
-      personalizedStories
+      location,
+      industry
+      //personalizedStories
     });
     setSaved(true);
 
@@ -203,7 +223,6 @@ export default function Profile() {
             <div className="profile-fields">
               <label>
                 Full name
-
                 <input
                   value={name}
                   onChange={(e) =>
@@ -214,7 +233,6 @@ export default function Profile() {
 
               <label>
                 Email address
-
                 <input
                   type="email"
                   value={email}
@@ -227,7 +245,6 @@ export default function Profile() {
 
               <label>
                 Preferred language
-
                 <select
                   value={language}
                   onChange={(e) =>
@@ -235,12 +252,29 @@ export default function Profile() {
                   }
                 >
                   {languages.map((item) => (
-                    <option key={item}>
-                      {item}
+                    <option key={item.code} value={item.code}>
+                      {item.label}
                     </option>
                   ))}
                 </select>
               </label>
+
+              <label>
+                Location
+                <select
+                  value={location}
+                  onChange={(e) =>
+                    setLocation(e.target.value)
+                  }
+                >
+                  {locations.map((locationName) => (
+                    <option key={locationName} value={locationName}>
+                      {locationName}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
             </div>
           </section>
 
@@ -248,7 +282,6 @@ export default function Profile() {
             <div className="profile-card-head">
               <div>
                 <h2>News interests</h2>
-
                 <p>
                   Select the areas you want PulseVow
                   to prioritize.
@@ -279,6 +312,41 @@ export default function Profile() {
             </div>
           </section>
 
+          <section className="profile-card profile-card-wide">
+            <div className="profile-card-head">
+              <div>
+                <h2>Industry & Sector Watch</h2>
+                <p>
+                  Select the Industries and Sectors you want PulseVow
+                  to prioritize.
+                </p>
+              </div>
+            </div>
+
+            <div className="interest-grid">
+              {industrySector.map((industries) => {
+                const isIndustrySelected =
+                  industry.includes(industries);
+
+                return (
+                  <button
+                    key={industries}
+                    type="button"
+                    className={`interest-chip ${isIndustrySelected ? "industry" : ""
+                      }`}
+                    onClick={() =>
+                      toggleIndustries(industries)
+                    }
+                  >
+                    {isIndustrySelected ? "✓" : "+"}{" "}
+                    {industries}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+
           <section className="profile-card">
             <h2>Personalized intelligence</h2>
 
@@ -288,7 +356,7 @@ export default function Profile() {
               intelligence.
             </p>
 
-            <div className="setting-row">
+            {/* <div className="setting-row">
               <div>
                 <strong>
                   Personalized stories
@@ -302,13 +370,13 @@ export default function Profile() {
 
               <button
                 type="button"
-                className={`setting-toggle ${personalizedStories?'on':''}`}
-                onClick={()=>setPersonalizedStories(!personalizedStories)}
+                className={`setting-toggle ${personalizedStories ? 'on' : ''}`}
+                onClick={() => setPersonalizedStories(!personalizedStories)}
                 aria-label="Toggle personalized stories"
               >
                 <span />
               </button>
-            </div>
+            </div> */}
 
             <div className="setting-row">
               <div>
