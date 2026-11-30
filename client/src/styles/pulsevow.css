@@ -2963,7 +2963,7 @@ select {
 
 .profile-intro p {
   font-size: 14px;
-  color: var(--ink-soft);
+  color: var(--muted);
   margin-top: 8px;
   line-height: 1.6
 }
