@@ -24,7 +24,7 @@
   font-weight: 750;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--color-text-muted);
   margin: 0;
 }
 
@@ -46,7 +46,7 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 1.4;
-  color: var(--ink);
+  color: var(--color-text-primary);
   margin: 0 0 5px;
 }
 
@@ -54,15 +54,15 @@
   font-size: 13px;
   font-weight: 400;
   line-height: 1.65;
-  color: var(--muted);
+  color: var(--color-text-muted);
   margin: 0;
 }
 
 .who-it-affects .public-badge {
   font-size: 10px;
   font-weight: 650;
-  color: var(--gold-deep);
-  background: rgba(200, 149, 42, 0.12);
+  color: var(--color-accent-dark);
+  background: rgba(37, 99, 235, 0.08);
   padding: 5px 9px;
   border-radius: 20px;
   white-space: nowrap;
