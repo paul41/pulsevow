@@ -7,6 +7,10 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+// ============================================================
+// USER
+// ============================================================
+
 model User {
   id              String           @id @default(uuid())
   name            String
@@ -28,18 +32,138 @@ model User {
   searchHistory   SearchHistory[]
   interests       UserInterest[]
 
+  // NEW: personalization
+  profile        UserProfile?
+  tags           UserTag[]
+  embedding      UserEmbedding?
+  storyFollows   StoryFollow[]
+  hiddenArticles HiddenArticle[]
+
   @@index([email])
 }
 
+// NEW: who the user is (location, native place, profession, industry)
+model UserProfile {
+  userId              String   @id
+  profession          String?
+  industryId          String?
+  currentLocationId   String?
+  nativeLocationId    String?
+  timezone            String?
+  onboardingCompleted Boolean  @default(false)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  industry        Industry? @relation(fields: [industryId], references: [id])
+  currentLocation Location? @relation("CurrentLocation", fields: [currentLocationId], references: [id])
+  nativeLocation  Location? @relation("NativeLocation", fields: [nativeLocationId], references: [id])
+
+  @@index([industryId])
+  @@index([currentLocationId])
+  @@index([nativeLocationId])
+}
+
+// CHANGED: added weight + source
 model UserInterest {
   userId     String
   categoryId String
-  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
-  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weight     Float        @default(1.0)
+  source     SignalSource @default(EXPLICIT)
+  updatedAt  DateTime     @default(now()) @updatedAt
+  category   Category     @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, categoryId])
   @@index([categoryId])
 }
+
+// NEW: passions / specific interests, reusing Tag (TOPIC, COMPANY, TECHNOLOGY, PERSON, ...)
+model UserTag {
+  userId    String
+  tagId     String
+  weight    Float        @default(1.0) // 0 or negative = muted
+  source    SignalSource @default(EXPLICIT)
+  updatedAt DateTime     @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tag  Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([userId, tagId])
+  @@index([tagId])
+}
+
+// NEW: taste vector learned from read / like / bookmark behavior
+model UserEmbedding {
+  userId    String                @id
+  model     String
+  updatedAt DateTime              @updatedAt
+  embedding Unsupported("vector")
+  user      User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// NEW: "not interested" feedback
+model HiddenArticle {
+  userId    String
+  articleId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, articleId])
+  @@index([articleId])
+}
+
+// NEW: follow an ongoing story
+model StoryFollow {
+  userId    String
+  storyId   String
+  notify    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  user  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  story NewsStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
+
+  @@id([userId, storyId])
+  @@index([storyId])
+}
+
+// ============================================================
+// LOCATION (NEW) - hierarchical: City -> State -> Country
+// ============================================================
+
+model Location {
+  id          String       @id @default(uuid())
+  name        String
+  slug        String       @unique
+  type        LocationType
+  parentId    String?
+  countryCode String?
+  latitude    Float?
+  longitude   Float?
+  // Link to the Tag (type COUNTRY / STATE / CITY) that the article tagger produces.
+  // Lets you resolve article locations via ArticleTag -> Tag -> Location, no extra table.
+  tagId       String?      @unique
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  parent          Location?         @relation("LocationTree", fields: [parentId], references: [id])
+  children        Location[]        @relation("LocationTree")
+  tag             Tag?              @relation(fields: [tagId], references: [id])
+  currentProfiles UserProfile[]     @relation("CurrentLocation")
+  nativeProfiles  UserProfile[]     @relation("NativeLocation")
+  sources         Source[]
+  ArticleLocation ArticleLocation[]
+
+  @@index([parentId])
+  @@index([type])
+  @@index([name])
+}
+
+// ============================================================
+// SOURCE
+// ============================================================
 
 model Source {
   id         String       @id @default(uuid())
@@ -56,7 +180,12 @@ model Source {
   articles   Article[]
   feeds      SourceFeed[]
 
+  // NEW: fallback location signal (e.g. Deccan Herald -> Karnataka)
+  locationId String?
+  location   Location? @relation(fields: [locationId], references: [id])
+
   @@index([isActive])
+  @@index([locationId])
 }
 
 model SourceFeed {
@@ -72,6 +201,10 @@ model SourceFeed {
   @@index([sourceId])
   @@index([isActive])
 }
+
+// ============================================================
+// CONTENT
+// ============================================================
 
 model Category {
   id           String         @id @default(uuid())
@@ -93,13 +226,19 @@ model NewsStory {
   status          ArticleStatus   @default(DRAFT)
   createdAt       DateTime        @default(now())
   updatedAt       DateTime        @updatedAt
+  lastArticleAt   DateTime        @default(now()) // NEW: bump when a new article joins; sorts "Following"
   articles        Article[]
   industryImpacts StoryIndustry[]
   timelineEvents  TimelineEvent[]
   trend           Trend?
 
+  // NEW
+  followers     StoryFollow[]
+  notifications Notification[]
+
   @@index([status, createdAt])
   @@index([createdAt])
+  @@index([status, lastArticleAt])
 }
 
 model Article {
@@ -116,7 +255,7 @@ model Article {
   status         ArticleStatus     @default(DRAFT)
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
-  contentHash    String?           @unique
+  contentHash    String?
   storyId        String?
   category       Category          @relation(fields: [categoryId], references: [id])
   source         Source            @relation(fields: [sourceId], references: [id])
@@ -130,11 +269,21 @@ model Article {
   readingHistory ReadingHistory[]
   searchHistory  SearchHistory[]
 
+  // NEW: personalization
+  scope           ArticleScope      @default(GLOBAL)
+  language        String? // falls back to Source.language when null
+  industries      ArticleIndustry[]
+  hiddenBy        HiddenArticle[]
+  notifications   Notification[]
+  ArticleLocation ArticleLocation[]
+
   @@index([storyId])
   @@index([sourceId])
   @@index([categoryId])
   @@index([status, publishedAt])
   @@index([contentHash])
+  @@index([scope, status, publishedAt])
+  @@index([language, status, publishedAt])
 }
 
 model ArticleEmbedding {
@@ -149,6 +298,20 @@ model ArticleEmbedding {
   @@index([articleId])
 }
 
+model ArticleLocation {
+  articleId  String
+  locationId String
+  confidence Float?
+  isPrimary  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  article  Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, locationId])
+  @@index([locationId])
+}
+
 model Tag {
   id        String       @id @default(uuid())
   name      String
@@ -157,6 +320,10 @@ model Tag {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
   articles  ArticleTag[]
+
+  // NEW
+  userTags UserTag[]
+  location Location?
 
   @@index([type])
 }
@@ -179,7 +346,26 @@ model Industry {
   updatedAt    DateTime        @updatedAt
   storyImpacts StoryIndustry[]
 
+  // NEW
+  profiles UserProfile[]
+  articles ArticleIndustry[]
+
   @@index([name])
+}
+
+// NEW: industry tagging for articles that are not (yet) part of a story.
+// For articles in a story, you can also use StoryIndustry.
+model ArticleIndustry {
+  articleId  String
+  industryId String
+  confidence Float?
+  createdAt  DateTime @default(now())
+
+  article  Article  @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  industry Industry @relation(fields: [industryId], references: [id], onDelete: Cascade)
+
+  @@id([articleId, industryId])
+  @@index([industryId])
 }
 
 model StoryIndustry {
@@ -207,6 +393,8 @@ model ArticleAnalysis {
   credibilityScore    Float?
   biasScore           Float?
   confidence          Float?
+  model               String?
+  promptVersion       String?
   generatedAt         DateTime   @default(now())
   neutralityScore     Float?
   sensationalismScore Float?
@@ -240,6 +428,10 @@ model Trend {
   storyId        String    @unique
   story          NewsStory @relation(fields: [storyId], references: [id], onDelete: Cascade)
 }
+
+// ============================================================
+// USER ACTIVITY
+// ============================================================
 
 model ReadingHistory {
   id        String   @id @default(uuid())
@@ -319,16 +511,24 @@ model Like {
   @@index([commentId])
 }
 
+// CHANGED: added type, articleId, storyId so notifications can link somewhere
 model Notification {
-  id        String   @id @default(uuid())
+  id        String           @id @default(uuid())
   userId    String
+  type      NotificationType @default(SYSTEM)
   title     String
   message   String
-  isRead    Boolean  @default(false)
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  articleId String?
+  storyId   String?
+  commentId String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article   Article?         @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  story     NewsStory?       @relation(fields: [storyId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
+  @@index([userId, createdAt])
 }
 
 model RefreshToken {
@@ -343,6 +543,10 @@ model RefreshToken {
   @@index([userId])
   @@index([tokenHash])
 }
+
+// ============================================================
+// ENUMS
+// ============================================================
 
 enum UserRole {
   USER
@@ -383,4 +587,31 @@ enum Sentiment {
   NEGATIVE
   NEUTRAL
   MIXED
+}
+
+// NEW
+enum SignalSource {
+  EXPLICIT // chosen by the user (onboarding / settings)
+  INFERRED // learned from behavior
+}
+
+enum LocationType {
+  COUNTRY
+  STATE
+  CITY
+  DISTRICT
+}
+
+enum ArticleScope {
+  GLOBAL
+  NATIONAL
+  REGIONAL
+  LOCAL
+}
+
+enum NotificationType {
+  STORY_UPDATE
+  COMMENT_REPLY
+  LIKE
+  SYSTEM
 }

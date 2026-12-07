@@ -559,3 +559,33 @@ API request ──→ access_token ──→ verify with PUBLIC KEY
                  validate refresh token
                               ↓
                  issue new access_token
+
+
+
+                 -------------------------------------------
+
+
+
+
+3. Main database relationships
+Area	Main tables	Relationship
+User identity	User, UserProfile	One user has one profile
+Preferences	UserInterest, UserTag	Many-to-many user preferences
+Location	Location, Tag	Location can link to a location tag; locations form a hierarchy
+News sources	Source, SourceFeed	One source has multiple feeds
+News content	Article, Category, NewsStory	Articles belong to a category, source and optionally a story
+AI analysis	ArticleAnalysis, ArticleEmbedding	One-to-one with Article
+Classification	Tag, ArticleTag, Industry, ArticleIndustry	Many-to-many article classification
+Story intelligence	NewsStory, TimelineEvent, Trend, StoryIndustry	Story has timeline, trend and industry impact data
+User activity	ReadingHistory, Bookmark, Like, Comment, SearchHistory	Tracks engagement
+Personalization feedback	HiddenArticle, UserEmbedding	Exclusions and learned preferences
+Story engagement	StoryFollow, Notification	Follow stories and notify users
+
+4. Important architecture notes
+For PulseVow, I would keep these processing responsibilities separate:
+- Ingestion worker: Fetch feeds, normalize articles, deduplicate and save articles.
+- AI processing worker: Generate embeddings, analysis, tags and industry associations.
+- Story clustering worker: Identify related articles and associate them with NewsStory.
+- Personalization service: Select and rank articles using profile, interests, tags, location and behaviour.
+- Notification worker: Notify users when followed stories receive meaningful updates.
+One important distinction: your Prisma schema stores the data, but it does not implement the personalization or AI ranking algorithms. Those belong in your backend services and workers.
