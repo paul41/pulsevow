@@ -76,6 +76,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    # ports:
+    #   - "5433:5432"
     networks:
       - pulsevow-network
 
