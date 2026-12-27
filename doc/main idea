@@ -4,3 +4,69 @@ When do you prefer to listen 5min brief throughout your day?
 
 We notify you based on impact.
 Impact based on sectors/audiences affected.(India/World) - Set more business impact meter(8),sports impact(6), etc. So it is your customise news feed. 
+
+
+1. Recommended personalization dimensions
+I would organize the profile into six dimensions.
+
+1. Location intelligence
+- Current city, state and country
+- Native city / hometown
+- Regional news preferences
+- Local business, infrastructure and government developments
+
+
+
+
+2. Professional identity
+- Profession / job role
+- Industry
+- Business sector
+- Professional topics
+Example: Software Engineer → IT → Cloud Computing, AI, Cybersecurity.
+
+
+
+
+3. Personal passions
+- Sports
+- Technology
+- Politics
+- Travel
+- Entertainment
+- Environment
+- Education
+
+
+
+
+4. News interests
+
+Keep your existing UserInterest and Category relationship.
+
+Example: Banking, Technology, Economy, Politics, Sports.
+
+
+
+
+5. Language and regional identity
+- Preferred reading language
+- Native language
+- Regional language news
+
+
+
+
+6. Behavioural intelligence
+
+Automatically learn from:
+- Articles read and reading duration
+- Bookmarks
+- Likes
+- Searches
+- Repeatedly followed topics
+- Articles skipped or ignored
+
+
+
+The important distinction: profile preferences are explicitly selected by the user, while behavioural preferences are learned by PulseVow. Don't mix the two.

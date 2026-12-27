@@ -8,7 +8,7 @@ const ingestion = new IngestionService();
  * Runs every 15 minutes to fetch and normalize new articles
  * from all active sources.
  */
-cron.schedule("*/15 * * * *", async () => {
+//cron.schedule("*/15 * * * *", async () => {
   const startedAt = Date.now();
 
   console.log(
@@ -19,12 +19,11 @@ cron.schedule("*/15 * * * *", async () => {
     await ingestion.ingestAllSources();
 
     console.log(
-      `[CRON] RSS ingestion completed in ${
-        Date.now() - startedAt
+      `[CRON] RSS ingestion completed in ${Date.now() - startedAt
       }ms`,
     );
   } catch (err) {
     console.error("[CRON] RSS ingestion failed:", err);
   }
-});
+//});
 

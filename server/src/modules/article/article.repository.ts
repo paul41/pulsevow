@@ -48,7 +48,7 @@ export class ArticleRepository {
 
 
   async findByContentHash(hash: string) {
-    return prisma.article.findUnique({
+    return prisma.article.findFirst({
       where: {
         contentHash: hash,
       },

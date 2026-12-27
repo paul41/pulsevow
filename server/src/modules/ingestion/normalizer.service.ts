@@ -115,7 +115,7 @@ export class NormalizerService {
       : null;
   }
   normalize(feed: any): NormalizedArticle {
-
+    //console.log("-->",feed.raw)
     const categoryName = Array.isArray(feed.raw.category)
       ? feed.raw.category[0] ?? "General"
       : typeof feed.raw.category === "string"
