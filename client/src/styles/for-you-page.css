@@ -17,6 +17,7 @@
   background: var(--pv-color-background);
   color: var(--pv-color-text);
   font: 15px/1.5 Inter, system-ui, sans-serif;
+  
 }
 
 .pv-page *,
