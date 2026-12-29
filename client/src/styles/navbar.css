@@ -9,9 +9,9 @@
   justify-content: space-between;
   gap: 24px;
   padding: 14px 28px;
-  background: #f4f1e8;
-  border-bottom: 1px solid rgba(21, 27, 46, 0.12);
-  color: #151b2e;
+  background: #EAF0F6;
+  border-bottom: 1px solid rgba(23, 36, 58, 0.10);
+  color: #17243A;
 }
 
 /* Brand */
@@ -30,8 +30,8 @@
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: #151b2e;
-  color: #c8952a;
+  background: #17243A;
+  color: #3B82F6;
   font-size: 23px;
   font-weight: 800;
 }
@@ -49,7 +49,7 @@
 }
 
 .tag {
-  color: #666b76;
+  color: #64748B;
   font-size: 10px;
   letter-spacing: 0.35px;
 }
@@ -74,7 +74,7 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: #151b2e;
+  color: #17243A;
   font: inherit;
   font-size: 12px;
   font-weight: 650;
@@ -88,8 +88,8 @@
 
 .sections .nav-item:hover,
 .sections .dropbtn:hover {
-  background: rgba(200, 149, 42, 0.13);
-  color: #785415;
+  background: rgba(37, 99, 235, 0.09);
+  color: #1D4ED8;
 }
 
 .sections .nav-item:focus-visible,
@@ -97,14 +97,14 @@
 .nav-right button:focus-visible,
 .nav-right a:focus-visible,
 .nav-right select:focus-visible {
-  outline: 2px solid #c8952a;
+  outline: 2px solid #3B82F6;
   outline-offset: 3px;
 }
 
 /* For You */
 .sections .nav-for-you {
-  background: rgba(200, 149, 42, 0.15);
-  color: #785415;
+  background: rgba(37, 99, 235, 0.10);
+  color: #1D4ED8;
 }
 
 /* Category dropdown */
@@ -128,10 +128,10 @@
   z-index: 1100;
   min-width: 190px;
   padding: 7px;
-  border: 1px solid rgba(21, 27, 46, 0.1);
+  border: 1px solid rgba(23, 36, 58, 0.10);
   border-radius: 12px;
-  background: #fffdf7;
-  box-shadow: 0 14px 36px rgba(21, 27, 46, 0.14);
+  background: #FFFFFF;
+  box-shadow: 0 14px 36px rgba(23, 36, 58, 0.12);
   animation: menu-enter 140ms ease-out;
 }
 
@@ -139,15 +139,15 @@
   display: block;
   padding: 10px 12px;
   border-radius: 7px;
-  color: #151b2e;
+  color: #17243A;
   font-size: 13px;
   text-decoration: none;
 }
 
 .dropdown-content-category a:hover,
 .dropdown-content-category a:focus-visible {
-  background: #f4f1e8;
-  color: #785415;
+  background: #EAF0F6;
+  color: #1D4ED8;
   outline: none;
 }
 
@@ -168,14 +168,14 @@
 }
 
 .nav-action i {
-  color: #496faf;
+  color: #2563EB;
 }
 
 .pro-badge {
   padding: 3px 5px;
   border-radius: 4px;
-  background: #151b2e;
-  color: #e5bd61;
+  background: #17243A;
+  color: #60A5FA;
   font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.6px;
@@ -203,13 +203,13 @@
   width: clamp(150px, 18vw, 230px);
   height: 38px;
   padding: 0 10px;
-  border: 1px solid rgba(21, 27, 46, 0.14);
+  border: 1px solid rgba(23, 36, 58, 0.12);
   border-radius: 9px;
-  background: #fffdf7;
+  background: #FFFFFF;
 }
 
 .search-icon {
-  color: #666b76;
+  color: #64748B;
   font-size: 20px;
 }
 
@@ -219,7 +219,7 @@
   border: 0;
   outline: none;
   background: transparent;
-  color: #151b2e;
+  color: #17243A;
   font: inherit;
   font-size: 12px;
 }
@@ -233,14 +233,14 @@
   border: 0;
   border-radius: 9px;
   background: transparent;
-  color: #151b2e;
+  color: #17243A;
   font-size: 22px;
   cursor: pointer;
 }
 
 .searchbtn:hover,
 .searchbtn.active {
-  background: rgba(200, 149, 42, 0.15);
+  background: rgba(37, 99, 235, 0.10);
 }
 
 @media (max-width: 600px) {
@@ -255,10 +255,10 @@
 .lang {
   max-width: 100px;
   padding: 9px 5px;
-  border: 1px solid rgba(21, 27, 46, 0.14);
+  border: 1px solid rgba(23, 36, 58, 0.12);
   border-radius: 8px;
-  background: #fffdf7;
-  color: #151b2e;
+  background: #FFFFFF;
+  color: #17243A;
   font: inherit;
   font-size: 11px;
 }
@@ -272,8 +272,8 @@
   padding: 0 11px;
   border: 0;
   border-radius: 10px;
-  background: #151b2e;
-  color: #f4f1e8;
+  background: #17243A;
+  color: #EAF0F6;
   font: inherit;
   font-size: 12px;
   font-weight: 700;
@@ -286,7 +286,7 @@
   width: 38px;
   padding: 0;
   border-radius: 50%;
-  background: #3e7650;
+  background: #3E7650;
 }
 
 /* Tablet */
@@ -356,7 +356,7 @@
     right: 14px;
     border-radius: 0;
     width: min(129px, calc(100vw - 24px));
-    /* box-shadow: 0 8px 24px rgba(21, 27, 46, 0.12); */
+    /* box-shadow: 0 8px 24px rgba(23, 36, 58, 0.10); */
   }
 }
 
